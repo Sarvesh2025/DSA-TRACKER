@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
     });
 
     // Merge problems with progress
-    const problemsWithProgress = problems.map(problem => {
+    const problemsWithProgress = problems.map((problem: any) => {
       const progress = progressMap.get(problem._id.toString());
       return {
         ...problem,

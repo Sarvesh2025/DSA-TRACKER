@@ -6,7 +6,7 @@ import { getAuthUser } from '@/middleware/auth';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { problemId: string } }
+  { params }: { params: Promise<{ problemId: string }> }
 ) {
   try {
     const authUser = getAuthUser(request);
@@ -19,10 +19,12 @@ export async function GET(
     }
 
     await connectDB();
+    
+    const { problemId } = await params;
 
     const progress = await UserProgress.findOne({
       userId: authUser.userId,
-      problemId: params.problemId,
+      problemId: problemId,
     }).lean();
 
     return NextResponse.json({
@@ -45,7 +47,7 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { problemId: string } }
+  { params }: { params: Promise<{ problemId: string }> }
 ) {
   try {
     const authUser = getAuthUser(request);
@@ -58,11 +60,13 @@ export async function PUT(
     }
 
     await connectDB();
+    
+    const { problemId } = await params;
 
     const { solveCount, isDone, notes } = await request.json();
 
     // Verify problem exists
-    const problem = await Problem.findById(params.problemId);
+    const problem = await Problem.findById(problemId);
     if (!problem) {
       return NextResponse.json(
         { error: 'Problem not found' },
@@ -89,13 +93,13 @@ export async function PUT(
     const progress = await UserProgress.findOneAndUpdate(
       {
         userId: authUser.userId,
-        problemId: params.problemId,
+        problemId: problemId,
       },
       {
         $set: updateData,
         $setOnInsert: {
           userId: authUser.userId,
-          problemId: params.problemId,
+          problemId: problemId,
         },
       },
       {
